@@ -19,7 +19,7 @@ router.post("/", async (req, res) => {
         if (size > 5000000) throw "File must be less than 5MB";
 
         const md5 = file.md5;
-        const URL = md5 + extension;
+        const URL = md5 + extension;  // Nombre con MD5
         const dir = "./fileuploads/"
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir);
@@ -32,13 +32,13 @@ router.post("/", async (req, res) => {
                 name: cname,
                 success: true,
                 message: "File uploaded successfully!",
-                url: `http://localhost:${PORT}/fileuploads/` + fileName,
+                url: `http://localhost:${PORT}/fileuploads/` + URL,  // ← AHORA USA URL
             });
         } else {
             res.sendData({
                 success: true,
                 message: "File uploaded successfully!",
-                url: `http://localhost:${PORT}/fileuploads/` + fileName,
+                url: `http://localhost:${PORT}/fileuploads/` + URL,  // ← AHORA USA URL
             });
         }
 

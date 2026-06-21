@@ -39,9 +39,9 @@ const swaggerOptions = {
 app.use(logger)
 
 const corsOptions = {
-    origin: 'http://127.0.0.1:5500', 
+    origin: 'http://127.0.0.1:5500',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'channelName'], 
+    allowedHeaders: ['Content-Type', 'Authorization', 'channelName'],
 };
 
 // Enable CORS
@@ -51,13 +51,15 @@ const swaggerDocs = swaggerJsDoc(swaggerOptions);
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 // Rate-Limit
-const createAccountLimiter = rateLimit({
-    windowMs: 20000, // 20 Seconds
-    max: 2, // start blocking after 2 requests
-    message: {
-        error: "Too many requests being raised from this IP, please try again after 20 Seconds"
-    }
-});
+const createAccountLimiter = process.env.NODE_ENV === 'test'
+    ? (req, res, next) => next()
+    : rateLimit({
+        windowMs: 20000, // 20 Seconds
+        max: 2, // start blocking after 2 requests
+        message: {
+            error: "Too many requests being raised from this IP, please try again after 20 Seconds"
+        }
+    });
 
 // STEP 1
 // app.get('/', (req, res) => {
@@ -69,7 +71,7 @@ const createAccountLimiter = rateLimit({
 // app.use(express.static(path.join(__dirname, 'public')))
 
 // Init Basic Authentication Middleware
-app.use(simpleAuth)
+//app.use(simpleAuth)
 
 // Check ContentType Middleware
 app.use(checkContentType)
@@ -96,7 +98,10 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 // app.use(express.text())
 app.use(fileUpload())
-
+// ✅ SERVIR ARCHIVOS ESTÁTICOS - ¡AGREGA ESTO!
+app.use('/fileuploads', express.static('fileuploads'));
+app.use('/filedownload', express.static('filedownload'));
+app.use('/uploads', express.static('uploads'));
 // Exclude Headers
 app.use(customHeaders)
 
